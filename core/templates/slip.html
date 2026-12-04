@@ -9,7 +9,11 @@
   <div class="actions">
     <a class="btn" href="{% url 'slip_download' s.pk %}">&#128190; Download Payslip</a>
     <button class="btn ghost" onclick="window.print()">&#128424; Print / Save as PDF</button>
+    {% if can_view_payroll_register %}
     <a class="btn ghost" href="{% url 'payroll' %}?month={{ s.month }}&year={{ s.year }}">&larr; Back to Register</a>
+    {% else %}
+    <a class="btn ghost" href="{% url 'dashboard' %}">&larr; Back to My Portal</a>
+    {% endif %}
   </div>
 </div>
 <article class="slip">
