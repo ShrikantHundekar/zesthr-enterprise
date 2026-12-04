@@ -822,6 +822,9 @@ def slip(request, pk):
     s = get_object_or_404(slips, pk=pk)
     counts = payroll_service.attendance_totals(s)
     return render(request, "slip.html", {"s": s, "c": counts, "month_name": calendar.month_name[s.month],
+                                         # The register is HR-only, so an employee's own slip
+                                         # must not link to a page that answers 403.
+                                         "can_view_payroll_register": request.user.has_perm(roles.VIEW_PAYROLL_REPORT),
                                          "basic": s.calculation_snapshot.get("basic", s.gross - s.overtime_pay),
                                          "components": s.calculation_snapshot.get("components", []),
                                          "currency": s.calculation_snapshot.get("currency", s.emp.organization.default_currency),
@@ -1041,6 +1044,7 @@ def slip_download(request, pk):
         "currency": s.calculation_snapshot.get("currency", s.emp.organization.default_currency),
         "overtime_text": schedules_service.minutes_text(s.overtime_minutes),
         "download_mode": True,
+        "can_view_payroll_register": request.user.has_perm(roles.VIEW_PAYROLL_REPORT),
     }, request=request)
     emp_num = s.emp.employee_number or f"EMP{s.emp.pk}"
     filename = f"payslip_{s.year}_{s.month:02d}_{emp_num}.html"
